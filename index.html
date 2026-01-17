@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalni Budžet Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #7E57C2;
+            --primary-light: #D1C4E9;
+            --primary-dark: #512DA8;
+            --secondary: #26A69A;
+            --danger: #EF5350;
+            --success: #66BB6A;
+            --warning: #FFA726;
+            --bg-light: #f8f9fa;
+            --bg-dark: #1a1a2e;
+            --text-light: #333;
+            --text-dark: #f8f9fa;
+            --card-light: #ffffff;
+            --card-dark: #16213e;
+            --border-light: #dee2e6;
+            --border-dark: #2d4059;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: var(--bg-dark);
+            --text-color: var(--text-dark);
+            --card-bg: var(--card-dark);
+            --border-color: var(--border-dark);
+        }
+
+        [data-theme="light"] {
+            --bg-color: var(--bg-light);
+            --text-color: var(--text-light);
+            --card-bg: var(--card-light);
+            --border-color: var(--border-light);
+        }
+
+        * {
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        /* Header Controls */
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        select, input, button {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .theme-toggle {
+            width: 60px;
+            height: 30px;
+            border-radius: 15px;
+            position: relative;
+            cursor: pointer;
+            background-color: var(--primary-light);
+            border: none;
+        }
+
+        .theme-toggle::after {
+            content: '';
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background-color: white;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+
+        [data-theme="dark"] .theme-toggle::after {
+            transform: translateX(30px);
+        }
+
+        /* Month/Year Selector */
+        .month-year-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background-color: var(--primary-light);
+            padding: 8px 15px;
+            border-radius: 8px;
+        }
+
+        .month-year-selector select {
+            background-color: white;
+            color: #333;
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border-top: 5px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.95rem;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        .summary-card p {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .summary-card .edit-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: var(--text-color);
+            opacity: 0.5;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .summary-card .edit-icon:hover {
+            opacity: 1;
+        }
+
+        /* Tables Grid */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .category-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .category-header {
+            background-color: var(--primary-light);
+            padding: 15px;
+            font-weight: bold;
+            color: var(--text-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-header input {
+            background: transparent;
+            border: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--text-color);
+            width: 70%;
+            padding: 5px;
+        }
+
+        .category-header input:focus {
+            outline: 2px solid var(--primary);
+            border-radius: 4px;
+        }
+
+        .category-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            flex-grow: 1;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 600;
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        [data-theme="dark"] th {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            border-radius: 6px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        input:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .total-row {
+            background-color: var(--primary-light);
+            font-weight: bold;
+        }
+
+        .footer-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal h2 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .budget-objects {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .budget-object {
+            background-color: var(--primary-light);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .budget-object.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .delete-btn {
+            color: var(--danger);
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .month-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-right: 10px;
+        }
+
+        @media (max-width: 1200px) {
+            .tables-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .tables-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .control-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+<div class="container">
+    <!-- Header Controls -->
+    <div class="header-controls">
+        <div class="control-group">
+            <h1 style="margin: 0; color: var(--primary);" id="app-title">Personalni Budžet Dashboard</h1>
+        </div>
+        
+        <div class="control-group">
+            <div class="budget-objects" id="budget-objects-container">
+                <!-- Budget objects will be added here dynamically -->
+            </div>
+            <button onclick="openModal('new-budget-modal')" id="new-budget-btn">
+                <i class="fas fa-plus"></i> <span id="new-budget-text">Novi Budžet</span>
+            </button>
+        </div>
+        
+        <div class="control-group">
+            <div class="month-year-selector">
+                <select id="month-selector" onchange="changeMonthYear()">
+                    <option value="0">Januar</option>
+                    <option value="1">Februar</option>
+                    <option value="2">Mart</option>
+                    <option value="3">April</option>
+                    <option value="4">Maj</option>
+                    <option value="5">Juni</option>
+                    <option value="6">Juli</option>
+                    <option value="7">Avgust</option>
+                    <option value="8">Septembar</option>
+                    <option value="9">Oktobar</option>
+                    <option value="10">Novembar</option>
+                    <option value="11">Decembar</option>
+                </select>
+                <select id="year-selector" onchange="changeMonthYear()">
+                    <!-- Years will be populated dynamically -->
+                </select>
+            </div>
+            
+            <select id="language-selector" onchange="changeLanguage(this.value)">
+                <option value="bs">Bosanski (BS)</option>
+                <option value="en">English (EN)</option>
+                <option value="de">Deutsch (DE)</option>
+            </select>
+            
+            <select id="currency-selector" onchange="changeCurrency(this.value)">
+                <option value="BAM">BAM (KM)</option>
+                <option value="EUR">Euro (€)</option>
+                <option value="USD">US Dollar ($)</option>
+                <option value="JPY">Japanese Yen (¥)</option>
+                <option value="RSD">Serbian Dinar (RSD)</option>
+            </select>
+            
+            <button class="btn-outline" onclick="openModal('new-category-modal')" id="new-category-btn">
+                <i class="fas fa-layer-group"></i> <span id="new-category-text">Nova Kategorija</span>
+            </button>
+            
+            <button class="theme-toggle" onclick="toggleTheme()"></button>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+        <div class="summary-card">
+            <i class="fas fa-edit edit-icon" onclick="editSummaryValue('total-income')"></i>
+            <h3 id="total-income-label">Ukupni Prihodi</h3>
+            <p id="total-income-display">0.00 KM</p>
+        </div>
+        <div class="summary-card">
+            <i class="fas fa-edit edit-icon" onclick="editSummaryValue('total-expenses')"></i>
+            <h3 id="total-expenses-label">Ukupni Troškovi</h3>
+            <p id="total-expenses-display">0.00 KM</p>
+        </div>
+        <div class="summary-card">
+            <i class="fas fa-edit edit-icon" onclick="editSummaryValue('left-to-spend')"></i>
+            <h3 id="left-to-spend-label">Preostalo za Trošenje</h3>
+            <p id="left-to-spend-display">0.00 KM</p>
+        </div>
+        <div class="summary-card">
+            <i class="fas fa-edit edit-icon" onclick="editSummaryValue('savings')"></i>
+            <h3 id="savings-label">Ušteđeno</h3>
+            <p id="savings-display">0.00 KM</p>
+        </div>
+    </div>
+
+    <!-- Dynamic Tables Grid -->
+    <div class="tables-grid" id="tables-container">
+        <!-- Categories will be dynamically added here -->
+    </div>
+
+    <!-- Footer Controls -->
+    <div class="footer-controls">
+        <div>
+            <button class="btn-success" onclick="exportData()" id="export-data-btn">
+                <i class="fas fa-download"></i> <span id="export-data-text">Izvezi Podatke</span>
+            </button>
+            <button class="btn-outline" onclick="printReport()" id="print-report-btn">
+                <i class="fas fa-print"></i> <span id="print-report-text">Štampaj Izvještaj</span>
+            </button>
+        </div>
+        <div>
+            <span id="last-updated-label">Posljednji ažurirano:</span>
+            <span id="last-updated">-</span>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div id="new-budget-modal" class="modal">
+    <div class="modal-content">
+        <h2 id="new-budget-title">Kreiraj Novi Budžet</h2>
+        <div class="form-group">
+            <label for="budget-name" id="budget-name-label">Naziv Budžeta:</label>
+            <input type="text" id="budget-name" placeholder="Npr. Januar 2024, Projekt X, Stan...">
+        </div>
+        <div class="form-group">
+            <label for="budget-month" id="budget-month-label">Mjesec:</label>
+            <select id="budget-month">
+                <option value="0">Januar</option>
+                <option value="1">Februar</option>
+                <option value="2">Mart</option>
+                <option value="3">April</option>
+                <option value="4">Maj</option>
+                <option value="5">Juni</option>
+                <option value="6">Juli</option>
+                <option value="7">Avgust</option>
+                <option value="8">Septembar</option>
+                <option value="9">Oktobar</option>
+                <option value="10">Novembar</option>
+                <option value="11">Decembar</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="budget-year" id="budget-year-label">Godina:</label>
+            <input type="number" id="budget-year" min="2000" max="2100" value="2024">
+        </div>
+        <div style="display: flex; gap: 15px; margin-top: 25px;">
+            <button onclick="createNewBudget()" style="flex: 1;" id="create-budget-btn">
+                <i class="fas fa-check"></i> <span id="create-budget-text">Kreiraj</span>
+            </button>
+            <button onclick="closeModal('new-budget-modal')" class="btn-outline" style="flex: 1;" id="cancel-budget-btn">
+                <i class="fas fa-times"></i> <span id="cancel-budget-text">Otkaži</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="new-category-modal" class="modal">
+    <div class="modal-content">
+        <h2 id="new-category-title">Dodaj Novu Kategoriju</h2>
+        <div class="form-group">
+            <label for="category-name" id="category-name-label">Naziv Kategorije:</label>
+            <input type="text" id="category-name" placeholder="Npr. Troškovi prijevoza, Zabava...">
+        </div>
+        <div class="form-group">
+            <label for="category-type" id="category-type-label">Tip Kategorije:</label>
+            <select id="category-type">
+                <option value="income">Prihod</option>
+                <option value="expense">Trošak</option>
+                <option value="saving">Štednja/Ušteđevina</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 15px; margin-top: 25px;">
+            <button onclick="addNewCategory()" style="flex: 1;" id="create-category-btn">
+                <i class="fas fa-check"></i> <span id="create-category-text">Dodaj</span>
+            </button>
+            <button onclick="closeModal('new-category-modal')" class="btn-outline" style="flex: 1;" id="cancel-category-btn">
+                <i class="fas fa-times"></i> <span id="cancel-category-text">Otkaži</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="edit-summary-modal" class="modal">
+    <div class="modal-content">
+        <h2 id="edit-summary-title">Uredi Vrijednost</h2>
+        <div class="form-group">
+            <label id="edit-summary-label">Nova vrijednost:</label>
+            <input type="number" id="edit-summary-value" step="0.01" min="0">
+        </div>
+        <div style="display: flex; gap: 15px; margin-top: 25px;">
+            <button onclick="saveSummaryValue()" style="flex: 1;" id="save-summary-btn">
+                <i class="fas fa-check"></i> <span id="save-summary-text">Sačuvaj</span>
+            </button>
+            <button onclick="closeModal('edit-summary-modal')" class="btn-outline" style="flex: 1;" id="cancel-summary-btn">
+                <i class="fas fa-times"></i> <span id="cancel-summary-text">Otkaži</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Globalni podaci i stanje
+    const appState = {
+        currentBudgetId: 1,
+        budgets: [],
+        categories: [],
+        currency: 'BAM',
+        language: 'bs',
+        theme: 'light',
+        summaryEditType: null,
+        months: [
+            'Januar', 'Februar', 'Mart', 'April', 'Maj', 'Juni',
+            'Juli', 'Avgust', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'
+        ]
+    };
+
+    // Prijevod teksta za sve jezike
+    const translations = {
+        bs: {
+            'app-title': 'Personalni Budžet Dashboard',
+            'total-income-label': 'Ukupni Prihodi',
+            'total-expenses-label': 'Ukupni Troškovi',
+            'left-to-spend-label': 'Preostalo za Trošenje',
+            'savings-label': 'Ušteđeno',
+            'new-budget-text': 'Novi Budžet',
+            'new-category-text': 'Nova Kategorija',
+            'export-data-text': 'Izvezi Podatke',
+            'print-report-text': 'Štampaj Izvještaj',
+            'new-budget-title': 'Kreiraj Novi Budžet',
+            'budget-name-label': 'Naziv Budžeta:',
+            'budget-month-label': 'Mjesec:',
+            'budget-year-label': 'Godina:',
+            'create-budget-text': 'Kreiraj',
+            'cancel-budget-text': 'Otkaži',
+            'new-category-title': 'Dodaj Novu Kategoriju',
+            'category-name-label': 'Naziv Kategorije:',
+            'category-type-label': 'Tip Kategorije:',
+            'category-type-income': 'Prihod',
+            'category-type-expense': 'Trošak',
+            'category-type-saving': 'Štednja/Ušteđevina',
+            'create-category-text': 'Dodaj',
+            'cancel-category-text': 'Otkaži',
+            'edit-summary-title': 'Uredi Vrijednost',
+            'save-summary-text': 'Sačuvaj',
+            'cancel-summary-text': 'Otkaži',
+            'last-updated-label': 'Posljednji ažurirano:',
+            'delete': 'Obriši',
+            'edit': 'Uredi',
+            'add-row': 'Dodaj Red',
+            'total': 'Ukupno',
+            'name': 'Naziv',
+            'amount': 'Iznos',
+            'actions': 'Akcije',
+            'january': 'Januar',
+            'february': 'Februar',
+            'march': 'Mart',
+            'april': 'April',
+            'may': 'Maj',
+            'june': 'Juni',
+            'july': 'Juli',
+            'august': 'Avgust',
+            'september': 'Septembar',
+            'october': 'Oktobar',
+            'november': 'Novembar',
+            'december': 'Decembar'
+        },
+        en: {
+            'app-title': 'Personal Budget Dashboard',
+            'total-income-label': 'Total Income',
+            'total-expenses-label': 'Total Expenses',
+            'left-to-spend-label': 'Left to Spend',
+            'savings-label': 'Savings',
+            'new-budget-text': 'New Budget',
+            'new-category-text': 'New Category',
+            'export-data-text': 'Export Data',
+            'print-report-text': 'Print Report',
+            'new-budget-title': 'Create New Budget',
+            'budget-name-label': 'Budget Name:',
+            'budget-month-label': 'Month:',
+            'budget-year-label': 'Year:',
+            'create-budget-text': 'Create',
+            'cancel-budget-text': 'Cancel',
+            'new-category-title': 'Add New Category',
+            'category-name-label': 'Category Name:',
+            'category-type-label': 'Category Type:',
+            'category-type-income': 'Income',
+            'category-type-expense': 'Expense',
+            'category-type-saving': 'Savings',
+            'create-category-text': 'Add',
+            'cancel-category-text': 'Cancel',
+            'edit-summary-title': 'Edit Value',
+            'save-summary-text': 'Save',
+            'cancel-summary-text': 'Cancel',
+            'last-updated-label': 'Last updated:',
+            'delete': 'Delete',
+            'edit': 'Edit',
+            'add-row': 'Add Row',
+            'total': 'Total',
+            'name': 'Name',
+            'amount': 'Amount',
+            'actions': 'Actions',
+            'january': 'January',
+            'february': 'February',
+            'march': 'March',
+            'april': 'April',
+            'may': 'May',
+            'june': 'June',
+            'july': 'July',
+            'august': 'August',
+            'september': 'September',
+            'october': 'October',
+            'november': 'November',
+            'december': 'December'
+        },
+        de: {
+            'app-title': 'Persönliches Budget-Dashboard',
+            'total-income-label': 'Gesamteinkommen',
+            'total-expenses-label': 'Gesamtausgaben',
+            'left-to-spend-label': 'Verbleibend zum Ausgeben',
+            'savings-label': 'Ersparnisse',
+            'new-budget-text': 'Neues Budget',
+            'new-category-text': 'Neue Kategorie',
+            'export-data-text': 'Daten exportieren',
+            'print-report-text': 'Bericht drucken',
+            'new-budget-title': 'Neues Budget erstellen',
+            'budget-name-label': 'Budgetname:',
+            'budget-month-label': 'Monat:',
+            'budget-year-label': 'Jahr:',
+            'create-budget-text': 'Erstellen',
+            'cancel-budget-text': 'Abbrechen',
+            'new-category-title': 'Neue Kategorie hinzufügen',
+            'category-name-label': 'Kategoriename:',
+            'category-type-label': 'Kategorietyp:',
+            'category-type-income': 'Einkommen',
+            'category-type-expense': 'Ausgaben',
+            'category-type-saving': 'Ersparnisse',
+            'create-category-text': 'Hinzufügen',
+            'cancel-category-text': 'Abbrechen',
+            'edit-summary-title': 'Wert bearbeiten',
+            'save-summary-text': 'Speichern',
+            'cancel-summary-text': 'Abbrechen',
+            'last-updated-label': 'Zuletzt aktualisiert:',
+            'delete': 'Löschen',
+            'edit': 'Bearbeiten',
+            'add-row': 'Zeile hinzufügen',
+            'total': 'Gesamt',
+            'name': 'Name',
+            'amount': 'Betrag',
+            'actions': 'Aktionen',
+            'january': 'Januar',
+            'february': 'Februar',
+            'march': 'März',
+            'april': 'April',
+            'may': 'Mai',
+            'june': 'Juni',
+            'july': 'Juli',
+            'august': 'August',
+            'september': 'September',
+            'october': 'Oktober',
+            'november': 'November',
+            'december': 'Dezember'
+        }
+    };
+
+    // Valutni simboli i formati
+    const currencyFormats = {
+        'BAM': { symbol: 'KM', format: 'decimal', decimalPlaces: 2, thousandSeparator: '.', decimalSeparator: ',' },
+        'EUR': { symbol: '€', format: 'decimal', decimalPlaces: 2, thousandSeparator: '.', decimalSeparator: ',' },
+        'USD': { symbol: '$', format: 'decimal', decimalPlaces: 2, thousandSeparator: ',', decimalSeparator: '.' },
+        'JPY': { symbol: '¥', format: 'integer', decimalPlaces: 0, thousandSeparator: ',', decimalSeparator: '.' },
+        'RSD': { symbol: 'RSD', format: 'decimal', decimalPlaces: 2, thousandSeparator: '.', decimalSeparator: ',' }
+    };
+
+    // Inicijalizacija aplikacije
+    function initApp() {
+        // Popuni godine (posljednjih 10 godina i narednih 5)
+        const yearSelect = document.getElementById('year-selector');
+        const currentYear = new Date().getFullYear();
+        for (let year = currentYear - 5; year <= currentYear + 5; year++) {
+            const option = document.createElement('option');
+            option.value = year;
+            option.textContent = year;
+            if (year === currentYear) option.selected = true;
+            yearSelect.appendChild(option);
+        }
+        
+        // Popuni mjesec (trenutni mjesec)
+        const monthSelect = document.getElementById('month-selector');
+        const currentMonth = new Date().getMonth();
+        monthSelect.value = currentMonth;
+        
+        // Inicijalni podaci za prvi budžet (Januar 2024)
+        const initialBudget = {
+            id: 1,
+            name: 'Januar 2024',
+            month: 0, // Januar (0-based index)
+            year: 2024,
+            description: 'Mesečni budžet za januar 2024',
+            createdAt: new Date()
+        };
+        
+        appState.budgets.push(initialBudget);
+        appState.currentBudgetId = 1;
+
+        // Inicijalne kategorije za Januar 2024
+        appState.categories = [
+            { 
+                id: 1, 
+                budgetId: 1, 
+                name: 'PRIHODI', 
+                type: 'income', 
+                items: [
+                    { id: 1, name: 'Plata 1', amount: 2000 },
+                    { id: 2, name: 'Freelance', amount: 500 }
+                ]
+            },
+            { 
+                id: 2, 
+                budgetId: 1, 
+                name: 'RAČUNI (FIKSNI)', 
+                type: 'expense', 
+                items: [
+                    { id: 1, name: 'Struja', amount: 180 },
+                    { id: 2, name: 'Internet', amount: 75 }
+                ]
+            },
+            { 
+                id: 3, 
+                budgetId: 1, 
+                name: 'TROŠKOVI (VARIJABILNI)', 
+                type: 'expense', 
+                items: [
+                    { id: 1, name: 'Namirnice', amount: 650 },
+                    { id: 2, name: 'Restorani', amount: 330 }
+                ]
+            },
+            { 
+                id: 4, 
+                budgetId: 1, 
+                name: 'ŠTEDNJA I DUGOVI', 
+                type: 'saving', 
+                items: [
+                    { id: 1, name: 'Kredit', amount: 900 },
+                    { id: 2, name: 'Fond za hitne slučajeve', amount: 300 }
+                ]
+            }
+        ];
+        
+        // Inicijaliziraj UI
+        initUI();
+        renderBudgetObjects();
+        updateMonthYearDisplay();
+        renderCategories();
+        updateAllCalculations();
+        updateLastUpdated();
+        
+        // Dodaj event listener za zatvaranje modala klikom izvan
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        });
+    }
+
+    // Inicijalizacija UI komponenti
+    function initUI() {
+        // Postavi jezik
+        const langSelector = document.getElementById('language-selector');
+        langSelector.value = appState.language;
+        applyTranslations();
+        
+        // Postavi valutu
+        const currencySelector = document.getElementById('currency-selector');
+        currencySelector.value = appState.currency;
+        
+        // Postavi temu
+        document.body.setAttribute('data-theme', appState.theme);
+        
+        // Popuni opcije za mjesec u odabiru jezika
+        updateMonthOptions();
+    }
+
+    // Primijeni prijevode za trenutni jezik
+    function applyTranslations() {
+        const lang = appState.language;
+        const translation = translations[lang];
+        
+        for (const [key, value] of Object.entries(translation)) {
+            const element = document.getElementById(key);
+            if (element) {
+                if (element.tagName === 'INPUT' || element.tagName === 'SELECT') {
+                    // Za input i select elemente, ažuriraj placeholder/value
+                    if (element.placeholder) {
+                        element.placeholder = value;
+                    }
+                } else {
+                    element.textContent = value;
+                }
+            }
+        }
+        
+        // Ažuriraj opcije za tip kategorije u modalu
+        const categoryTypeSelect = document.getElementById('category-type');
+        if (categoryTypeSelect) {
+            categoryTypeSelect.innerHTML = `
+                <option value="income">${translation['category-type-income']}</option>
+                <option value="expense">${translation['category-type-expense']}</option>
+                <option value="saving">${translation['category-type-saving']}</option>
+            `;
+        }
+        
+        // Ažuriraj opcije za mjesec u modalu za novi budžet
+        const budgetMonthSelect = document.getElementById('budget-month');
+        if (budgetMonthSelect) {
+            budgetMonthSelect.innerHTML = `
+                <option value="0">${translation['january']}</option>
+                <option value="1">${translation['february']}</option>
+                <option value="2">${translation['march']}</option>
+                <option value="3">${translation['april']}</option>
+                <option value="4">${translation['may']}</option>
+                <option value="5">${translation['june']}</option>
+                <option value="6">${translation['july']}</option>
+                <option value="7">${translation['august']}</option>
+                <option value="8">${translation['september']}</option>
+                <option value="9">${translation['october']}</option>
+                <option value="10">${translation['november']}</option>
+                <option value="11">${translation['december']}</option>
+            `;
+        }
+    }
+
+    // Ažuriraj opcije za mjesec u odabiru jezika
+    function updateMonthOptions() {
+        const monthSelect = document.getElementById('month-selector');
+        const translation = translations[appState.language];
+        
+        monthSelect.innerHTML = `
+            <option value="0">${translation['january']}</option>
+            <option value="1">${translation['february']}</option>
+            <option value="2">${translation['march']}</option>
+            <option value="3">${translation['april']}</option>
+            <option value="4">${translation['may']}</option>
+            <option value="5">${translation['june']}</option>
+            <option value="6">${translation['july']}</option>
+            <option value="7">${translation['august']}</option>
+            <option value="8">${translation['september']}</option>
+            <option value="9">${translation['october']}</option>
+            <option value="10">${translation['november']}</option>
+            <option value="11">${translation['december']}</option>
+        `;
+        
+        // Postavi trenutni mjesec
+        const currentBudget = appState.budgets.find(b => b.id === appState.currentBudgetId);
+        if (currentBudget) {
+            monthSelect.value = currentBudget.month;
+        }
+    }
+
+    // Renderuj budžet objekte u header
+    function renderBudgetObjects() {
+        const container = document.getElementById('budget-objects-container');
+        container.innerHTML = '';
+        
+        appState.budgets.forEach(budget => {
+            const isActive = budget.id === appState.currentBudgetId;
+            const element = document.createElement('div');
+            element.className = `budget-object ${isActive ? 'active' : ''}`;
+            element.innerHTML = `
+                <span>${budget.name}</span>
+                ${!isActive ? `<i class="fas fa-times delete-btn" onclick="deleteBudget(${budget.id})"></i>` : ''}
+            `;
+            element.onclick = () => switchBudget(budget.id);
+            container.appendChild(element);
+        });
+    }
+
+    // Renderuj kategorije
+    function renderCategories() {
+        const container = document.getElementById('tables-container');
+        container.innerHTML = '';
+        
+        const currentCategories = appState.categories.filter(cat => cat.budgetId === appState.currentBudgetId);
+        
+        currentCategories.forEach(category => {
+            const categoryElement = document.createElement('div');
+            categoryElement.className = 'category-card';
+            categoryElement.id = `category-${category.id}`;
+            
+            // Izračunaj ukupan iznos za kategoriju
+            const totalAmount = category.items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+            const formattedTotal = formatCurrency(totalAmount);
+            
+            categoryElement.innerHTML = `
+                <div class="category-header">
+                    <input type="text" value="${category.name}" onchange="updateCategoryName(${category.id}, this.value)">
+                    <div class="category-actions">
+                        <button class="btn-outline" onclick="addCategoryItem(${category.id})" id="add-row-btn-${category.id}">
+                            <i class="fas fa-plus"></i> ${translations[appState.language]['add-row']}
+                        </button>
+                        ${category.id > 4 ? `<button class="btn-danger" onclick="deleteCategory(${category.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>` : ''}
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>${translations[appState.language]['name']}</th>
+                            <th>${translations[appState.language]['amount']} (${currencyFormats[appState.currency].symbol})</th>
+                            <th>${translations[appState.language]['actions']}</th>
+                        </tr>
+                    </thead>
+                    <tbody id="category-body-${category.id}">
+                        <!-- Items will be added here dynamically -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td><strong>${translations[appState.language]['total']}:</strong></td>
+                            <td><strong id="category-total-${category.id}">${formattedTotal}</strong></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+            
+            container.appendChild(categoryElement);
+            
+            // Renderuj stavke kategorije
+            renderCategoryItems(category.id);
+        });
+    }
+
+    // Renderuj stavke kategorije
+    function renderCategoryItems(categoryId) {
+        const category = appState.categories.find(cat => cat.id === categoryId);
+        if (!category) return;
+        
+        const tbody = document.getElementById(`category-body-${categoryId}`);
+        tbody.innerHTML = '';
+        
+        category.items.forEach((item, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" value="${item.name}" onchange="updateCategoryItem(${categoryId}, ${item.id}, 'name', this.value)"></td>
+                <td><input type="number" value="${item.amount}" step="0.01" onchange="updateCategoryItem(${categoryId}, ${item.id}, 'amount', this.value)" oninput="updateAllCalculations()"></td>
+                <td>
+                    <button class="btn-outline" style="padding: 5px 10px; font-size: 0.8rem;" onclick="deleteCategoryItem(${categoryId}, ${item.id})">
+                        <i class="fas fa-trash"></i> ${translations[appState.language]['delete']}
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // Ažuriraj sve kalkulacije
+    function updateAllCalculations() {
+        const currentCategories = appState.categories.filter(cat => cat.budgetId === appState.currentBudgetId);
+        
+        // Izračunaj ukupne prihode (samo kategorije tipa 'income')
+        const incomeCategories = currentCategories.filter(cat => cat.type === 'income');
+        let totalIncome = 0;
+        incomeCategories.forEach(category => {
+            category.items.forEach(item => {
+                totalIncome += parseFloat(item.amount) || 0;
+            });
+        });
+        
+        // Izračunaj ukupne troškove (samo kategorije tipa 'expense')
+        const expenseCategories = currentCategories.filter(cat => cat.type === 'expense');
+        let totalExpenses = 0;
+        expenseCategories.forEach(category => {
+            category.items.forEach(item => {
+                totalExpenses += parseFloat(item.amount) || 0;
+            });
+        });
+        
+        // Izračunaj ušteđevinu (samo kategorije tipa 'saving')
+        const savingCategories = currentCategories.filter(cat => cat.type === 'saving');
+        let totalSavings = 0;
+        savingCategories.forEach(category => {
+            category.items.forEach(item => {
+                totalSavings += parseFloat(item.amount) || 0;
+            });
+        });
+        
+        // Ažuriraj sumarne kartice
+        document.getElementById('total-income-display').textContent = formatCurrency(totalIncome);
+        document.getElementById('total-expenses-display').textContent = formatCurrency(totalExpenses);
+        document.getElementById('savings-display').textContent = formatCurrency(totalSavings);
+        
+        // Preostalo za trošenje = prihodi - troškovi (ušteđevina se ne oduzima)
+        const leftToSpend = totalIncome - totalExpenses;
+        document.getElementById('left-to-spend-display').textContent = formatCurrency(leftToSpend);
+        
+        // Ažuriraj total za svaku kategoriju
+        currentCategories.forEach(category => {
+            const total = category.items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+            const totalElement = document.getElementById(`category-total-${category.id}`);
+            if (totalElement) {
+                totalElement.textContent = formatCurrency(total);
+            }
+        });
+        
+        // Ažuriraj vremensku oznaku
+        updateLastUpdated();
+    }
+
+    // Formatiraj valutu
+    function formatCurrency(value) {
+        if (isNaN(value)) value = 0;
+        const format = currencyFormats[appState.currency];
+        
+        if (format.format === 'integer') {
+            value = Math.round(value);
+        } else {
+            value = parseFloat(value).toFixed(format.decimalPlaces);
+        }
+        
+        // Dodaj separator hiljada
+        const parts = value.toString().split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, format.thousandSeparator);
+        
+        // Kombinuj decimalne dijelove ako postoje
+        let result = parts.join(format.decimalSeparator);
+        
+        // Dodaj simbol valute
+        return `${result} ${format.symbol}`;
+    }
+
+    // Funkcije za upravljanje kategorijama
+    function addNewCategory() {
+        const name = document.getElementById('category-name').value;
+        const type = document.getElementById('category-type').value;
+        
+        if (!name.trim()) {
+            alert(translations[appState.language]['category-name-label'] + ' ' + 'je obavezno polje');
+            return;
+        }
+        
+        const newCategory = {
+            id: appState.categories.length > 0 ? Math.max(...appState.categories.map(c => c.id)) + 1 : 1,
+            budgetId: appState.currentBudgetId,
+            name: name,
+            type: type,
+            items: []
+        };
+        
+        appState.categories.push(newCategory);
+        closeModal('new-category-modal');
+        renderCategories();
+        updateAllCalculations();
+        
+        // Resetuj formu
+        document.getElementById('category-name').value = '';
+    }
+
+    function updateCategoryName(categoryId, newName) {
+        const category = appState.categories.find(cat => cat.id === categoryId);
+        if (category) {
+            category.name = newName;
+            updateAllCalculations();
+        }
+    }
+
+    function deleteCategory(categoryId) {
+        if (confirm('Da li ste sigurni da želite obrisati ovu kategoriju?')) {
+            appState.categories = appState.categories.filter(cat => cat.id !== categoryId);
+            renderCategories();
+            updateAllCalculations();
+        }
+    }
+
+    // Funkcije za upravljanje stavkama kategorije
+    function addCategoryItem(categoryId) {
+        const category = appState.categories.find(cat => cat.id === categoryId);
+        if (!category) return;
+        
+        const newItemId = category.items.length > 0 ? Math.max(...category.items.map(i => i.id)) + 1 : 1;
+        const newItem = {
+            id: newItemId,
+            name: translations[appState.language]['name'],
+            amount: 0
+        };
+        
+        category.items.push(newItem);
+        renderCategoryItems(categoryId);
+        updateAllCalculations();
+    }
+
+    function updateCategoryItem(categoryId, itemId, field, value) {
+        const category = appState.categories.find(cat => cat.id === categoryId);
+        if (!category) return;
+        
+        const item = category.items.find(i => i.id === itemId);
+        if (item) {
+            item[field] = field === 'amount' ? parseFloat(value) || 0 : value;
+            updateAllCalculations();
+        }
+    }
+
+    function deleteCategoryItem(categoryId, itemId) {
+        const category = appState.categories.find(cat => cat.id === categoryId);
+        if (!category) return;
+        
+        category.items = category.items.filter(item => item.id !== itemId);
+        renderCategoryItems(categoryId);
+        updateAllCalculations();
+    }
+
+    // Funkcije za upravljanje budžetima
+    function createNewBudget() {
+        const name = document.getElementById('budget-name').value;
+        const month = parseInt(document.getElementById('budget-month').value);
+        const year = parseInt(document.getElementById('budget-year').value);
+        
+        if (!name.trim()) {
+            alert(translations[appState.language]['budget-name-label'] + ' ' + 'je obavezno polje');
+            return;
+        }
+        
+        const newBudget = {
+            id: appState.budgets.length > 0 ? Math.max(...appState.budgets.map(b => b.id)) + 1 : 1,
+            name: name,
+            month: month,
+            year: year,
+            description: `Mesečni budžet za ${translations[appState.language][appState.months[month].toLowerCase()]} ${year}`,
+            createdAt: new Date()
+        };
+        
+        appState.budgets.push(newBudget);
+        
+        // Kopiraj kategorije i stavke iz postojećeg budžeta (Januar 2024) kao template
+        const templateCategories = appState.categories.filter(cat => cat.budgetId === 1);
+        
+        templateCategories.forEach(templateCategory => {
+            const newCategory = {
+                id: appState.categories.length > 0 ? Math.max(...appState.categories.map(c => c.id)) + 1 : 1,
+                budgetId: newBudget.id,
+                name: templateCategory.name,
+                type: templateCategory.type,
+                items: templateCategory.items.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    amount: 0 // Postavi početnu vrijednost na 0 za novi budžet
+                }))
+            };
+            appState.categories.push(newCategory);
+        });
+        
+        closeModal('new-budget-modal');
+        switchBudget(newBudget.id);
+        
+        // Resetuj formu
+        document.getElementById('budget-name').value = '';
+        document.getElementById('budget-month').value = '0';
+        document.getElementById('budget-year').value = '2024';
+    }
+
+    function switchBudget(budgetId) {
+        appState.currentBudgetId = budgetId;
+        renderBudgetObjects();
+        updateMonthYearDisplay();
+        renderCategories();
+        updateAllCalculations();
+    }
+
+    function deleteBudget(budgetId) {
+        if (appState.budgets.length <= 1) {
+            alert('Morate imati barem jedan budžet');
+            return;
+        }
+        
+        if (confirm('Da li ste sigurni da želite obrisati ovaj budžet?')) {
+            // Obriši budžet
+            appState.budgets = appState.budgets.filter(b => b.id !== budgetId);
+            
+            // Obriši sve kategorije vezane za ovaj budžet
+            appState.categories = appState.categories.filter(cat => cat.budgetId !== budgetId);
+            
+            // Prebaci na prvi dostupan budžet
+            if (appState.budgets.length > 0) {
+                switchBudget(appState.budgets[0].id);
+            }
+        }
+    }
+
+    // Ažuriraj prikaz mjeseca i godine
+    function updateMonthYearDisplay() {
+        const currentBudget = appState.budgets.find(b => b.id === appState.currentBudgetId);
+        if (currentBudget) {
+            document.getElementById('month-selector').value = currentBudget.month;
+            document.getElementById('year-selector').value = currentBudget.year;
+        }
+    }
+
+    function changeMonthYear() {
+        const month = parseInt(document.getElementById('month-selector').value);
+        const year = parseInt(document.getElementById('year-selector').value);
+        
+        const currentBudget = appState.budgets.find(b => b.id === appState.currentBudgetId);
+        if (currentBudget) {
+            currentBudget.month = month;
+            currentBudget.year = year;
+            
+            // Ažuriraj naziv budžeta prema odabranom mjesecu i godini
+            const monthName = translations[appState.language][appState.months[month].toLowerCase()];
+            currentBudget.name = `${monthName} ${year}`;
+            
+            renderBudgetObjects();
+        }
+    }
+
+    // Funkcije za jezik i valutu
+    function changeLanguage(lang) {
+        appState.language = lang;
+        applyTranslations();
+        updateMonthOptions();
+        renderCategories();
+        updateAllCalculations();
+        
+        // Ažuriraj nazive mjeseci u postojećim budžetima
+        appState.budgets.forEach(budget => {
+            const monthName = translations[lang][appState.months[budget.month].toLowerCase()];
+            budget.name = `${monthName} ${budget.year}`;
+        });
+        
+        renderBudgetObjects();
+    }
+
+    function changeCurrency(currency) {
+        appState.currency = currency;
+        updateAllCalculations();
+    }
+
+    // Funkcije za temu
+    function toggleTheme() {
+        appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+        document.body.setAttribute('data-theme', appState.theme);
+    }
+
+    // Funkcije za modale
+    function openModal(modalId) {
+        document.getElementById(modalId).style.display = 'flex';
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    // Funkcije za editiranje sumarnih vrijednosti
+    function editSummaryValue(type) {
+        appState.summaryEditType = type;
+        const modal = document.getElementById('edit-summary-modal');
+        const label = document.getElementById('edit-summary-label');
+        const input = document.getElementById('edit-summary-value');
+        
+        // Postavi odgovarajući label
+        let labelText = '';
+        let currentValue = 0;
+        
+        switch(type) {
+            case 'total-income':
+                labelText = translations[appState.language]['total-income-label'];
+                currentValue = parseFloat(document.getElementById('total-income-display').textContent.replace(/[^0-9.-]+/g, "")) || 0;
+                break;
+            case 'total-expenses':
+                labelText = translations[appState.language]['total-expenses-label'];
+                currentValue = parseFloat(document.getElementById('total-expenses-display').textContent.replace(/[^0-9.-]+/g, "")) || 0;
+                break;
+            case 'left-to-spend':
+                labelText = translations[appState.language]['left-to-spend-label'];
+                currentValue = parseFloat(document.getElementById('left-to-spend-display').textContent.replace(/[^0-9.-]+/g, "")) || 0;
+                break;
+            case 'savings':
+                labelText = translations[appState.language]['savings-label'];
+                currentValue = parseFloat(document.getElementById('savings-display').textContent.replace(/[^0-9.-]+/g, "")) || 0;
+                break;
+        }
+        
+        label.textContent = `${labelText}:`;
+        input.value = currentValue;
+        
+        modal.style.display = 'flex';
+    }
+
+    function saveSummaryValue() {
+        const newValue = parseFloat(document.getElementById('edit-summary-value').value) || 0;
+        const type = appState.summaryEditType;
+        
+        // Ovdje bi u realnoj aplikaciji ažurirali podatke u bazi
+        // Za sada ćemo samo ažurirati prikaz
+        document.getElementById(`${type}-display`).textContent = formatCurrency(newValue);
+        
+        closeModal('edit-summary-modal');
+        appState.summaryEditType = null;
+    }
+
+    // Pomoćne funkcije
+    function updateLastUpdated() {
+        const now = new Date();
+        const formattedDate = now.toLocaleDateString('bs-BA', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        
+        document.getElementById('last-updated').textContent = formattedDate;
+    }
+
+    function exportData() {
+        const currentBudget = appState.budgets.find(b => b.id === appState.currentBudgetId);
+        const currentCategories = appState.categories.filter(cat => cat.budgetId === appState.currentBudgetId);
+        
+        const exportObj = {
+            budget: currentBudget,
+            categories: currentCategories,
+            exportDate: new Date(),
+            currency: appState.currency,
+            language: appState.language
+        };
+        
+        const dataStr = JSON.stringify(exportObj, null, 2);
+        const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+        
+        const exportFileDefaultName = `budget-${currentBudget.name.replace(/\s+/g, '-')}.json`;
+        
+        const linkElement = document.createElement('a');
+        linkElement.setAttribute('href', dataUri);
+        linkElement.setAttribute('download', exportFileDefaultName);
+        linkElement.click();
+    }
+
+    function printReport() {
+        window.print();
+    }
+
+    // Inicijalizacija aplikacije kada se stranica učita
+    window.onload = initApp;
+</script>
+
+</body>
+</html>
